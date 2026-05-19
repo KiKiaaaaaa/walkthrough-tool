@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>体验走查记录整理工具</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #f5f7fb;
+    --panel: #ffffff;
+    --border: #e5e8ef;
+    --text: #1f2430;
+    --muted: #6b7280;
+    --primary: #2f6df6;
+    --primary-hover: #1d57dc;
+    --danger: #e5484d;
+    --success: #16a34a;
+    --chip: #eef2ff;
+  }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .app { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  header h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  header .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .panel h2 {
+    font-size: 14px; font-weight: 600; margin: 0 0 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel h2 .num {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--primary); color: #fff; font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input[type="text"], input[type="password"], input[type="datetime-local"], select, textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+  textarea { resize: vertical; min-height: 120px; }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button {
+    border: none; border-radius: 6px; padding: 8px 16px;
+    font-size: 13px; font-family: inherit; cursor: pointer;
+    transition: background .15s, opacity .15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-ghost { background: #f3f4f7; color: var(--text); }
+  .btn-ghost:hover { background: #e9ebf1; }
+  .btn-danger { background: transparent; color: var(--danger); padding: 4px 8px; }
+  .btn-danger:hover { background: #fdecec; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .toolbar .spacer { flex: 1; }
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 13px; }
+  th { background: #fafbfd; font-weight: 600; color: var(--muted); font-size: 12px; }
+  td input, td textarea, td select { padding: 6px 8px; font-size: 13px; height: 32px; }
+  td textarea { min-height: 56px; height: auto; }
+  .empty { color: var(--muted); padding: 32px; text-align: center; }
+  .chip { display: inline-block; padding: 2px 8px; background: var(--chip); color: var(--primary); border-radius: 999px; font-size: 12px; }
+  .modal-mask { position: fixed; inset: 0; background: rgba(15,20,30,.45); display: none; align-items: center; justify-content: center; z-index: 100; }
+  .modal-mask.show { display: flex; }
+  .modal { background: #fff; border-radius: 12px; width: 480px; max-width: 90vw; padding: 20px 22px; }
+  .modal h3 { margin: 0 0 12px; font-size: 16px; }
+  .modal .help { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1f2430; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .loading { display: inline-block; width: 14px; height: 14px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .badge-required { color: var(--danger); margin-left: 2px; }
+  .col-narrow { width: 120px; }
+  .col-md { width: 160px; }
+  .col-action { width: 60px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>体验走查记录整理工具</h1>
+      <div class="sub">把走查时随手写的文字，整理成 NEV 体验优化管理平台支持的导入格式</div>
+    </div>
+  </header>
+
+  <div class="panel">
+    <h2><span class="num">1</span>本次走查的默认信息</h2>
+    <div style="display:flex; gap:12px; align-items:flex-end;">
+      <div style="width:220px;">
+        <label>录入时间 <span class="badge-required">*</span></label>
+        <input type="datetime-local" id="def-date" />
+      </div>
+      <div style="color:var(--muted); font-size:12px; padding-bottom:10px;">
+        任务状态固定为「HMI待确认」。车型、需求来源、执行者、模块、标签由 AI 从走查内容中识别，未识别到则使用默认值。
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="num">2</span>走查内容</h2>
+    <label>把走查时的描述贴在这里，可以是一大段口语化文字、多个问题混在一起也没关系</label>
+    <textarea id="raw-text" placeholder="例如：&#10;1. 中控屏导航页面，搜索框点击后键盘弹出有明显延迟，建议优化响应速度；&#10;2. 仪表盘ADAS模块，跟车距离显示图标过小，老年用户难以识别；&#10;3. 空调控制区温度调节滑块，触控热区偏小，行车中操作误触率高……"></textarea>
+    <div class="toolbar" style="margin-top:12px;">
+      <input type="password" id="apikey-input" placeholder="输入 DeepSeek API Key" style="width:220px;" />
+      <button class="btn-primary" id="btn-parse" onclick="parseWithAI()">AI 自动解析</button>
+      <button class="btn-ghost" onclick="addEmptyRow()">手动添加一条</button>
+      <span class="spacer"></span>
+      <span class="chip" id="entry-count">共 0 条</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="num">3</span>条目列表（可编辑）</h2>
+    <div id="table-wrap">
+      <div class="empty">还没有条目，先在上方粘贴走查内容并点击 AI 解析，或手动添加一条</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <button class="btn-primary" onclick="exportExcel()">导出</button>
+      <button class="btn-ghost" onclick="clearAll()">清空全部</button>
+      <span class="spacer"></span>
+      <span style="color:var(--muted); font-size:12px;">导出后可直接上传到 NEV 体验优化管理平台</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
