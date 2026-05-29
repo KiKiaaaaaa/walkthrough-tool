@@ -62,7 +62,7 @@ const DEFAULT_OPTIONS = {
     "自在", "FOTA", "OMS座舱感知助手", "副驾屏", "仪表",
     "HUD", "智慧场景", "展厅模式", "第三方应用"
   ],
-  tags: ["OTA - 6月", "OTA - 9月", "OTA - 12月", "LK2A SOP", "PK1B SOP"]
+  tags: ["OTA-NEV", "PK3A", "PK2C", "WK2D", "导入TBD"]
 };
 
 // 固定默认值
@@ -74,7 +74,7 @@ const ENTRY_DEFAULTS = {
   vehicle: "LK1A",
   source: "HMI-其他设计师",
   module: "系统设置",
-  tags: "OTA - 6月"
+  tags: "OTA-NEV"
 };
 
 // ========= 状态 =========

@@ -37,7 +37,7 @@ class handler(BaseHTTPRequestHandler):
             "HUD", "智慧场景", "展厅模式", "第三方应用"
         ])
         tag_list = "、".join([
-            "OTA - 6月", "OTA - 9月", "OTA - 12月", "LK2A SOP", "PK1B SOP"
+            "OTA-NEV", "PK3A", "PK2C", "WK2D", "导入TBD"
         ])
         vehicle_list = "、".join(["LK1A", "LK1A 26E", "PK2C", "PK3A"])
         source_list = "、".join([
@@ -64,7 +64,7 @@ class handler(BaseHTTPRequestHandler):
 - vehicle: 车型，从以下列表中识别：{vehicle_list}。若未提及，填"LK1A"
 - source: 需求来源，从以下列表中识别：{source_list}。若未提及，填"HMI-其他设计师"
 - module: 模块，从以下列表中选最贴近的一项：{module_list}。若未提及，填"系统设置"
-- tags: 标签，从以下列表中选一项：{tag_list}。若未提及，填"OTA - 6月"
+- tags: 标签，从以下列表中选一项：{tag_list}。若未提及，填"OTA-NEV"
 - description: 完整还原问题描述，保留复现路径和现象，写成客观陈述
 - notes: 改进建议、复现条件等补充信息；没有就留空字符串
 

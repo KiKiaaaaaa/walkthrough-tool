@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: walkthrough-tool
+    runtime: python
+    buildCommand: ""  # 无需安装依赖，只用了标准库
+    startCommand: python3 server.py
+    plan: free
